@@ -1,0 +1,24 @@
+:root { --navy:#14202e; --blue:#2a66a8; --bg:#eef2f6; --card:#fff; --line:#d3dbe4; --muted:#5a6675; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--navy); }
+header { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; background:var(--navy); color:#fff; flex-wrap:wrap; gap:8px; }
+header h1 { margin:0; font-size:22px; } header h1 span { color:#f3c130; }
+main { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; padding:20px 24px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+section.wide { grid-column:1 / -1; overflow-x:auto; }
+h2 { margin:0 0 10px; font-size:16px; color:var(--blue); }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:10px; background:#f8fafc; }
+.card b { display:block; font-size:22px; } .card small { color:var(--muted); display:block; }
+.pill { padding:3px 10px; border-radius:99px; font-size:12px; font-weight:600; }
+.on { background:#d5efdf; color:#1e7b4b; } .off { background:#f6dbd8; color:#b53a30; }
+.muted { color:var(--muted); font-size:13px; } .error { color:#b53a30; }
+.alert { background:#f6dbd8; color:#8d241b; border-radius:6px; padding:6px 10px; margin-bottom:8px; font-size:14px; }
+.lvl { font-size:12px; font-weight:700; border-radius:99px; padding:2px 8px; background:#ddd; }
+.lvl.Good,.lvl.Fair { background:#d5efdf; } .lvl.Moderate { background:#fbe9a8; } .lvl.Poor,.lvl.Very.Poor,.lvl.Orange { background:#f7c9a0; } .lvl.Red { background:#f1a5a0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+td.desc { white-space:normal; min-width:200px; }
+.feed { list-style:none; margin:0; padding:0; max-height:260px; overflow-y:auto; font-size:13px; }
+.feed li { padding:4px 0; border-bottom:1px solid var(--line); }

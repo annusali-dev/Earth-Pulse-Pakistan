@@ -1,0 +1,25 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: pipeline
+    folder: EarthPulse
+    interval: 30s
+    rules:
+      - uid: queue-backlog
+        title: QueueBacklog
+        condition: B
+        for: 2m
+        noDataState: OK
+        annotations: {summary: "More than 20 batches waiting"}
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 300, to: 0}
+            model: {refId: A, instant: true, expr: 'rabbitmq_queue_messages{queue="earthpulse.processing.queue"}'}
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{evaluator: {type: gt, params: [20]}}]

@@ -1,0 +1,124 @@
+x-app: &app
+  build: .
+  image: earthpulse-app
+  env_file: .env
+  restart: unless-stopped
+
+x-ready: &ready
+  postgres: {condition: service_healthy}
+  rabbitmq: {condition: service_healthy}
+  redis: {condition: service_healthy}
+  init-rabbit: {condition: service_completed_successfully}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set in .env}
+    ports: ["127.0.0.1:15672:15672"]
+    volumes: [rabbitmq_data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  init-rabbit:
+    <<: *app
+    command: python -m app.messaging.topology
+    restart: "no"
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+
+  check:
+    <<: *app
+    command: python -m app.check_connections
+    restart: "no"
+    profiles: [check]
+    depends_on: *ready
+
+  ingestor:
+    <<: *app
+    command: sh docker/start-cron.sh
+    depends_on: *ready
+    volumes:
+      - raw_data:/app/data/raw
+      - ./data/csv_inbox:/app/data/csv_inbox
+
+  worker:
+    <<: *app
+    command: python -m app.workers.worker
+    depends_on: *ready
+    deploy:
+      replicas: ${WORKER_COUNT:-3}
+    volumes: [raw_data:/app/data/raw]
+
+  api:
+    <<: *app
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
+    depends_on: *ready
+    ports: ["${API_PORT:-8000}:8000"]
+
+  aqi-ui:
+    image: nginx:1.27-alpine
+    depends_on: [api]
+    ports: ["${UI_PORT:-8080}:80"]
+    volumes:
+      - ./app/dashboard:/usr/share/nginx/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+  pushgateway:
+    image: prom/pushgateway:v1.10.0
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set in .env}
+    ports: ["${GRAFANA_PORT:-3000}:3000"]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  raw_data:
+  prometheus_data:
+  grafana_data:

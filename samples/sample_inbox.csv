@@ -1,0 +1,5 @@
+category,timestamp,latitude,longitude,record_id,city,magnitude,depth,depth_unit,temperature,temperature_unit,wind_speed,wind_speed_unit,pm25,pm10,aqi
+weather,2026-12-23T08:00:00Z,31.5204,74.3587,,Lahore,,,,68,f,18,kmh,,,
+air_quality,2026-12-23T08:00:00Z,31.5204,74.3587,,Lahore,,,,,,,,120.5,180.2,4
+earthquake,2026-12-23T07:15:00Z,35.1,71.2,test-eq-1,,4.6,12000,m,,,,,,,
+weather,2026-12-23T08:00:00Z,31.5204,74.3587,,Atlantis,,,,20,c,5,ms,,,

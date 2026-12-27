@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EarthPulse Pakistan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>EarthPulse <span>Pakistan</span></h1>
+    <div><span id="ws-status" class="pill off">connecting...</span> <span id="last-update" class="muted"></span></div>
+  </header>
+  <main>
+    <section><h2>Overview</h2><div id="overview" class="cards">Loading...</div></section>
+    <section><h2>Air quality</h2><div id="aq-alerts"></div><div id="air" class="cards">Loading...</div></section>
+    <section><h2>Weather</h2><div id="weather" class="cards">Loading...</div></section>
+    <section><h2>Live activity</h2><ul id="activity" class="feed"><li class="muted">Waiting for updates...</li></ul></section>
+    <section><h2>System status</h2><div id="system" class="cards">Loading...</div></section>
+    <section class="wide"><h2>Natural disaster alerts</h2><div id="disasters">Loading...</div></section>
+    <section class="wide"><h2>Earthquakes</h2><div id="earthquakes">Loading...</div></section>
+    <section class="wide"><h2>Fire monitoring</h2><div id="fires">Loading...</div></section>
+  </main>
+  <script src="js/websocket.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
